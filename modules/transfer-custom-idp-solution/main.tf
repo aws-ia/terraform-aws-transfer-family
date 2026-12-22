@@ -50,10 +50,10 @@ resource "aws_dynamodb_table" "users" {
   #checkov:skip=CKV_AWS_119:Using AWS managed encryption is acceptable for this use case
   count = var.users_table_name == "" ? 1 : 0
 
-  name              = local.users_table
-  billing_mode      = "PAY_PER_REQUEST"
-  hash_key          = "user"
-  range_key         = "identity_provider_key"
+  name                        = local.users_table
+  billing_mode                = "PAY_PER_REQUEST"
+  hash_key                    = "user"
+  range_key                   = "identity_provider_key"
   deletion_protection_enabled = var.enable_deletion_protection
 
   attribute {
@@ -82,9 +82,9 @@ resource "aws_dynamodb_table" "identity_providers" {
   #checkov:skip=CKV_AWS_119:Using AWS managed encryption is acceptable for this use case
   count = var.identity_providers_table_name == "" ? 1 : 0
 
-  name         = local.providers_table
-  billing_mode = "PAY_PER_REQUEST"
-  hash_key     = "provider"
+  name                        = local.providers_table
+  billing_mode                = "PAY_PER_REQUEST"
+  hash_key                    = "provider"
   deletion_protection_enabled = var.enable_deletion_protection
 
   attribute {
@@ -114,63 +114,63 @@ resource "aws_codebuild_project" "build" {
   description   = "Build Lambda artifacts for Transfer Family Custom IdP"
   service_role  = aws_iam_role.codebuild_role.arn
   build_timeout = 30
-  
+
   artifacts {
-    type = "S3"
-    location = aws_s3_bucket.artifacts.bucket
-    path = ""
+    type      = "S3"
+    location  = aws_s3_bucket.artifacts.bucket
+    path      = ""
     packaging = "ZIP"
   }
-  
+
   environment {
     compute_type                = var.codebuild_compute_type
     image                       = var.codebuild_image
     type                        = "LINUX_CONTAINER"
     image_pull_credentials_type = "CODEBUILD"
     privileged_mode             = false
-    
+
     environment_variable {
       name  = "ARTIFACTS_BUCKET"
       value = aws_s3_bucket.artifacts.bucket
     }
-    
+
     environment_variable {
       name  = "FUNCTION_ARTIFACT_KEY"
       value = local.function_artifact_key
     }
-    
+
     environment_variable {
       name  = "LAYER_ARTIFACT_KEY"
       value = local.layer_artifact_key
     }
-    
+
     environment_variable {
       name  = "GITHUB_REPO"
       value = var.github_repository_url
     }
-    
+
     environment_variable {
       name  = "GITHUB_BRANCH"
       value = var.github_branch
     }
-    
+
     environment_variable {
       name  = "SOLUTION_PATH"
       value = var.solution_path
     }
   }
-  
+
   source {
     type      = "NO_SOURCE"
     buildspec = file("${path.module}/buildspec.yml")
   }
-  
+
   logs_config {
     cloudwatch_logs {
       group_name = "/aws/codebuild/${local.codebuild_project}"
     }
   }
-  
+
   tags = local.common_tags
 }
 
@@ -180,12 +180,12 @@ resource "aws_codebuild_project" "build" {
 
 resource "null_resource" "build_trigger" {
   triggers = {
-    force_build        = var.force_build ? timestamp() : "false"
-    codebuild_project  = aws_codebuild_project.build.id
-    github_repo        = var.github_repository_url
-    github_branch      = var.github_branch
+    force_build       = var.force_build ? timestamp() : "false"
+    codebuild_project = aws_codebuild_project.build.id
+    github_repo       = var.github_repository_url
+    github_branch     = var.github_branch
   }
-  
+
   provisioner "local-exec" {
     command = <<-EOT
       echo "Waiting for IAM role propagation..."
@@ -222,7 +222,7 @@ resource "null_resource" "build_trigger" {
       done
     EOT
   }
-  
+
   depends_on = [
     aws_codebuild_project.build,
     aws_s3_bucket.artifacts,
@@ -236,7 +236,7 @@ resource "null_resource" "build_trigger" {
 
 resource "aws_iam_role" "codebuild_role" {
   name = "${var.name_prefix}-custom-idp-codebuild-role"
-  
+
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{
@@ -247,7 +247,7 @@ resource "aws_iam_role" "codebuild_role" {
       Action = "sts:AssumeRole"
     }]
   })
-  
+
   tags = local.common_tags
 }
 
@@ -257,8 +257,8 @@ resource "aws_iam_role" "codebuild_role" {
 
 resource "aws_iam_role_policy" "codebuild_policy" {
   name = "${var.name_prefix}-custom-idp-codebuild-policy"
-  role        = aws_iam_role.codebuild_role.id
-  
+  role = aws_iam_role.codebuild_role.id
+
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [

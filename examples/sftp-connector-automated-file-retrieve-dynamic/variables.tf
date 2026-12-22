@@ -82,7 +82,7 @@ variable "source_directory" {
   description = "Source directory path on remote server to scan for files"
   type        = string
   default     = "/uploads"
-  
+
   validation {
     condition     = can(regex("^/.*", var.source_directory))
     error_message = "Source directory must start with a forward slash."

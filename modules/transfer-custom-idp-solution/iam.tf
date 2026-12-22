@@ -124,7 +124,7 @@ resource "aws_iam_role_policy" "xray_tracing" {
 # Transfer Family invocation role (for direct Lambda)
 resource "aws_iam_role" "transfer_invocation_role" {
   count = var.provision_api ? 0 : 1
-  name = "${var.name_prefix}-transfer-invocation-role"
+  name  = "${var.name_prefix}-transfer-invocation-role"
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
@@ -144,8 +144,8 @@ resource "aws_iam_role" "transfer_invocation_role" {
 
 resource "aws_iam_role_policy" "transfer_invoke_lambda" {
   count = var.provision_api ? 0 : 1
-  name = "${var.name_prefix}-transfer-invoke-policy"
-  role = aws_iam_role.transfer_invocation_role[0].id
+  name  = "${var.name_prefix}-transfer-invoke-policy"
+  role  = aws_iam_role.transfer_invocation_role[0].id
 
   policy = jsonencode({
     Version = "2012-10-17"
@@ -188,8 +188,8 @@ resource "aws_iam_role_policy" "transfer_api_gateway_policy" {
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{
-      Effect = "Allow"
-      Action = "execute-api:Invoke"
+      Effect   = "Allow"
+      Action   = "execute-api:Invoke"
       Resource = "${aws_api_gateway_rest_api.identity_provider[0].execution_arn}/*/*"
     }]
   })
