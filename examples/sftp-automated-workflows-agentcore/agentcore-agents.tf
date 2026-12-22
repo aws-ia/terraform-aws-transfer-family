@@ -421,8 +421,8 @@ resource "aws_cloudwatch_log_delivery_source" "traces" {
 }
 
 resource "aws_cloudwatch_log_delivery_destination" "traces" {
-  for_each                 = local.observability_agents
-  name                     = "${local.agentcore_name_prefix}-${each.key}-traces"
+  for_each                  = local.observability_agents
+  name                      = "${local.agentcore_name_prefix}-${each.key}-traces"
   delivery_destination_type = "XRAY"
 
   depends_on = [aws_xray_indexing_rule.default]

@@ -15,13 +15,13 @@ output "sftp_bucket_name" {
 
 output "test_user_details" {
   description = "Map of users with their details including secret names and ARNs"
-  value = module.sftp_users.user_details
+  value       = module.sftp_users.user_details
 }
 
 output "test_user_secret" {
   description = "Map of users with their details including secret names and ARNs"
-  value = module.sftp_users.test_user_secret
-  sensitive = true
+  value       = module.sftp_users.test_user_secret
+  sensitive   = true
 }
 
 output "kms_key_arn" {

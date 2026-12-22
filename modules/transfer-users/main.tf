@@ -19,7 +19,7 @@ locals {
   user_key_combinations = {
     for combo in flatten([
       for user in var.users : [
-        for idx, key in (user.public_key != "" ? [for k in split(",", user.public_key) : trimspace(k)] : []) : {
+        for idx, key in(user.public_key != "" ? [for k in split(",", user.public_key) : trimspace(k)] : []) : {
           key_id   = "${user.username}-${idx}"
           username = user.username
           key_body = key
@@ -118,7 +118,7 @@ resource "aws_secretsmanager_secret" "sftp_private_key" {
 resource "aws_secretsmanager_secret_version" "sftp_private_key_version" {
   count = var.create_test_user ? 1 : 0
 
-  secret_id     = aws_secretsmanager_secret.sftp_private_key[0].id
+  secret_id = aws_secretsmanager_secret.sftp_private_key[0].id
   secret_string = jsonencode({
     Username   = local.test_user.username
     PrivateKey = tls_private_key.test_user_key[0].private_key_pem

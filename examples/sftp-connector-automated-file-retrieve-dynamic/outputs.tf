@@ -57,7 +57,7 @@ output "eventbridge_schedule_arn" {
 output "sftp_credentials_secret_arn" {
   description = "ARN of the SFTP credentials secret"
   value       = var.existing_secret_arn
-  sensitive = true
+  sensitive   = true
 }
 
 output "connector_static_ips" {
