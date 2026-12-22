@@ -36,7 +36,7 @@ MDL := $(shell command -v mdl 2>/dev/null || echo $(BREW_GEM_BIN)/mdl)
 
 .DEFAULT_GOAL := all
 
-.PHONY: tools check-tools init validate fmt fmt-check lint test docs security-scan build clean all
+.PHONY: tools check-tools init validate fmt fmt-check lint test docs security-scan build clean all sync-transfer-server
 
 # ── Tool Installation ──
 
@@ -161,3 +161,14 @@ clean:
 	rm -rf /tmp/ash-output
 
 all: fmt validate lint docs
+
+# ── Repo-specific: modules/transfer-server is a copy of the root module ──
+# Temporary workaround. Callers use both the root module and //modules/transfer-server, so
+# both stay until a breaking release removes the duplication (for example, the sub-module
+# becomes a thin wrapper of the root). Run this after changing a root file below; Static
+# Tests fail while the copies differ (.config/static_tests/pre-entrypoint-helpers.sh).
+TRANSFER_SERVER_FILES := main.tf outputs.tf variables.tf versions.tf
+
+sync-transfer-server:
+	cp $(TRANSFER_SERVER_FILES) modules/transfer-server/
+	terraform-docs markdown table --output-file README.md --output-mode inject modules/transfer-server
