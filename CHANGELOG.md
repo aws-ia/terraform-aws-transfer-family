@@ -12,6 +12,8 @@ from the GitHub releases.
 - ABP v2 repository layout: template CI and publication workflows, `.github/CODEOWNERS`,
   `AUTHOR_GUIDE.md`, `Makefile`, `.template-version` and `CHANGELOG.md`.
 - `providers.tf` with the module user agent in `provider_meta "aws"`.
+- `make sync-transfer-server`, and a Static Tests check that `modules/transfer-server` matches
+  the root module.
 
 ### Changed
 
@@ -19,6 +21,13 @@ from the GitHub releases.
   `.copier-answers.yml`, tfsec config, root `CODEOWNERS`) with the template's v2 equivalents.
 - Updated `.config/.tflint.hcl` to the template's version (AWS ruleset 0.47.0).
 - Applied `terraform fmt -recursive` (formatting only).
+
+### Removed
+
+- The `version-bump` workflow: releases bump `VERSION` and `CHANGELOG.md` in the
+  `develop` → `main` PR, and Publication tags from `VERSION`.
+- The `sync-transfer-server-module` workflow, replaced by `make sync-transfer-server` and the
+  Static Tests check above.
 
 ### Fixed
 
