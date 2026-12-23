@@ -25,8 +25,8 @@ data "aws_caller_identity" "current" {}
 
 locals {
   connector_name = "retrieve-${random_pet.name.id}"
-  create_secret = var.existing_secret_arn == null
-  kms_key_arn = local.create_secret ? aws_kms_key.transfer_family_key[0].arn : data.aws_kms_key.existing[0].arn
+  create_secret  = var.existing_secret_arn == null
+  kms_key_arn    = local.create_secret ? aws_kms_key.transfer_family_key[0].arn : data.aws_kms_key.existing[0].arn
 }
 
 # Get KMS key from existing secret if provided
@@ -56,8 +56,8 @@ module "sftp_connector" {
   sftp_private_key            = local.create_secret ? var.sftp_private_key : ""
   secrets_manager_kms_key_arn = local.kms_key_arn
   security_policy_name        = "TransferSFTPConnectorSecurityPolicy-2024-03"
-  
-  trusted_host_keys = var.trusted_host_keys
+
+  trusted_host_keys              = var.trusted_host_keys
   test_connector_post_deployment = var.test_connector_post_deployment
 
   tags = {
@@ -72,7 +72,7 @@ module "sftp_connector" {
 
 resource "aws_iam_role" "connector_role" {
   name = "transfer-connector-role-${local.connector_name}"
-  
+
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
@@ -91,12 +91,12 @@ resource "aws_iam_role" "connector_role" {
 resource "aws_iam_policy" "connector_policy" {
   name        = "transfer-connector-policy-${local.connector_name}"
   description = "Policy for AWS Transfer Family SFTP connector"
-  
+
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = concat([
       {
-        Sid = "AllowListingOfUserFolder",
+        Sid    = "AllowListingOfUserFolder",
         Effect = "Allow"
         Action = [
           "s3:ListBucket",
@@ -105,7 +105,7 @@ resource "aws_iam_policy" "connector_policy" {
         Resource = module.test_s3_bucket.s3_bucket_arn
       },
       {
-        Sid = "HomeDirObjectAccess",
+        Sid    = "HomeDirObjectAccess",
         Effect = "Allow"
         Action = [
           "s3:PutObject",
@@ -118,20 +118,20 @@ resource "aws_iam_policy" "connector_policy" {
         ]
         Resource = "${module.test_s3_bucket.s3_bucket_arn}/*"
       },
-    ], local.create_secret ? [] : [{
-      Sid = "GetConnectorSecretValue",
-      Effect = "Allow"
-      Action = [
-        "secretsmanager:GetSecretValue"
-      ]
-      Resource = var.existing_secret_arn
-    }], local.kms_key_arn != null ? [{
-      Effect = "Allow"
-      Action = [
-        "kms:Decrypt",
-        "kms:GenerateDataKey"
-      ]
-      Resource = local.kms_key_arn
+      ], local.create_secret ? [] : [{
+        Sid    = "GetConnectorSecretValue",
+        Effect = "Allow"
+        Action = [
+          "secretsmanager:GetSecretValue"
+        ]
+        Resource = var.existing_secret_arn
+        }], local.kms_key_arn != null ? [{
+        Effect = "Allow"
+        Action = [
+          "kms:Decrypt",
+          "kms:GenerateDataKey"
+        ]
+        Resource = local.kms_key_arn
     }] : [])
   })
 }
@@ -181,7 +181,7 @@ resource "aws_s3_bucket_notification" "test_bucket_notification" {
 # KMS Key resource
 resource "aws_kms_key" "transfer_family_key" {
   count = local.create_secret ? 1 : 0
-  
+
   description             = "KMS key for encrypting S3 bucket and cloudwatch log group and the connector credentials"
   deletion_window_in_days = 7
   enable_key_rotation     = true
@@ -194,7 +194,7 @@ resource "aws_kms_key" "transfer_family_key" {
 # KMS Key Alias
 resource "aws_kms_alias" "transfer_family_key_alias" {
   count = local.create_secret ? 1 : 0
-  
+
   name          = "alias/transfer-family-key-${random_pet.name.id}"
   target_key_id = aws_kms_key.transfer_family_key[0].id
 }
@@ -202,7 +202,7 @@ resource "aws_kms_alias" "transfer_family_key_alias" {
 # KMS Key Policy
 resource "aws_kms_key_policy" "transfer_family_key_policy" {
   count = local.create_secret ? 1 : 0
-  
+
   key_id = aws_kms_key.transfer_family_key[0].id
   policy = jsonencode({
     Version = "2012-10-17"
@@ -258,7 +258,7 @@ resource "aws_cloudwatch_event_rule" "s3_object_created" {
   event_pattern = jsonencode({
     source      = ["aws.s3"],
     detail-type = ["Object Created"],
-    detail      = {
+    detail = {
       bucket = {
         name = [module.test_s3_bucket.s3_bucket_id]
       }
@@ -271,9 +271,9 @@ resource "aws_cloudwatch_event_rule" "s3_object_created" {
 ###################################################################
 resource "aws_sqs_queue" "lambda_dlq" {
   name = "lambda-dlq-${random_pet.name.id}"
-  
+
   kms_master_key_id = local.kms_key_arn
-  
+
   tags = {
     Purpose = "Lambda Dead Letter Queue"
   }
@@ -301,7 +301,7 @@ resource "aws_iam_role" "lambda_role" {
 resource "aws_iam_policy" "lambda_policy" {
   name        = "lambda-sftp-transfer-policy-${random_pet.name.id}"
   description = "Policy for Lambda to initiate SFTP transfers"
-  
+
   policy = jsonencode({
     Version = "2012-10-17",
     Statement = [
@@ -379,16 +379,16 @@ resource "aws_lambda_code_signing_config" "lambda_code_signing" {
 
 resource "aws_lambda_function" "sftp_transfer" {
   #checkov:skip=CKV_AWS_117: "Lambda function does not require VPC configuration for this use case"
-  function_name    = "s3-copy-${random_pet.name.id}"
-  role             = aws_iam_role.lambda_role.arn
-  handler          = "index.handler"
-  runtime          = "python3.12"
-  timeout          = 60
-  memory_size      = 256
+  function_name                  = "s3-copy-${random_pet.name.id}"
+  role                           = aws_iam_role.lambda_role.arn
+  handler                        = "index.handler"
+  runtime                        = "python3.12"
+  timeout                        = 60
+  memory_size                    = 256
   reserved_concurrent_executions = 10
-  kms_key_arn      = local.kms_key_arn
-  code_signing_config_arn = aws_lambda_code_signing_config.lambda_code_signing.arn
-  
+  kms_key_arn                    = local.kms_key_arn
+  code_signing_config_arn        = aws_lambda_code_signing_config.lambda_code_signing.arn
+
   filename         = data.archive_file.lambda_zip.output_path
   source_code_hash = data.archive_file.lambda_zip.output_base64sha256
 
