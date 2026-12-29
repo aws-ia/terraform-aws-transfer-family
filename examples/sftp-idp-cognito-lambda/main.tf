@@ -19,13 +19,13 @@ resource "random_id" "suffix" {
 
 locals {
   server_name = "transfer-server-${random_pet.name.id}"
-  
+
   # Determine whether to use existing Cognito pool or create new one
   use_existing_cognito = var.existing_cognito_user_pool_id != null
   cognito_pool_id      = local.use_existing_cognito ? var.existing_cognito_user_pool_id : aws_cognito_user_pool.transfer_users[0].id
   cognito_client_id    = local.use_existing_cognito ? var.existing_cognito_user_pool_client_id : aws_cognito_user_pool_client.transfer_client[0].id
   cognito_pool_region  = local.use_existing_cognito ? var.existing_cognito_user_pool_region : var.aws_region
-  
+
   # List of Transfer Family users with their entitlements
   # Each user entry is stored in DynamoDB and defines:
   # - username: SFTP login name (or "$default$" for fallback user)
@@ -78,7 +78,7 @@ module "custom_idp" {
   use_vpc                       = false
   provision_api                 = var.provision_api
   enable_deletion_protection    = var.enable_deletion_protection
-  
+
   tags = var.tags
 }
 
@@ -90,7 +90,7 @@ module "custom_idp" {
 ###################################################################
 module "transfer_server" {
   source = "../../modules/transfer-server"
-  
+
   domain                      = "S3"
   protocols                   = ["SFTP"]
   endpoint_type               = "PUBLIC"
@@ -101,7 +101,7 @@ module "transfer_server" {
   api_gateway_invocation_role = var.provision_api ? module.custom_idp.api_gateway_role_arn : null
   security_policy_name        = "TransferSecurityPolicy-2024-01"
   enable_logging              = true
-  
+
   tags = var.tags
 }
 
@@ -254,7 +254,7 @@ resource "aws_dynamodb_table_item" "cognito_demo_user" {
 ###################################################################
 resource "aws_cognito_user_pool" "transfer_users" {
   count = local.use_existing_cognito ? 0 : 1
-  
+
   name = "${var.name_prefix}-user-pool"
 
   password_policy {
@@ -272,7 +272,7 @@ resource "aws_cognito_user_pool" "transfer_users" {
 
 resource "aws_cognito_user_pool_client" "transfer_client" {
   count = local.use_existing_cognito ? 0 : 1
-  
+
   name         = "${var.name_prefix}-client"
   user_pool_id = aws_cognito_user_pool.transfer_users[0].id
 
@@ -285,7 +285,7 @@ resource "aws_cognito_user_pool_client" "transfer_client" {
 # Generate secure random password for Cognito user
 resource "random_password" "cognito_user" {
   count = local.use_existing_cognito ? 0 : 1
-  
+
   length           = 16
   special          = true
   numeric          = true
@@ -301,7 +301,7 @@ resource "random_password" "cognito_user" {
 # Create primary Cognito user with generated password
 resource "aws_cognito_user" "transfer_user" {
   count = local.use_existing_cognito ? 0 : 1
-  
+
   user_pool_id = aws_cognito_user_pool.transfer_users[0].id
   username     = var.cognito_username
 
@@ -320,7 +320,7 @@ resource "aws_cognito_user" "transfer_user" {
 # Generate secure random password for second Cognito user
 resource "random_password" "cognito_user_default" {
   count = local.use_existing_cognito ? 0 : 1
-  
+
   length           = 16
   special          = true
   numeric          = true
@@ -337,7 +337,7 @@ resource "random_password" "cognito_user_default" {
 # This user has no explicit transfer_users record, so will use the $default$ configuration
 resource "aws_cognito_user" "transfer_user_default" {
   count = local.use_existing_cognito ? 0 : 1
-  
+
   user_pool_id = aws_cognito_user_pool.transfer_users[0].id
   username     = "user2"
 
@@ -356,7 +356,7 @@ resource "aws_cognito_user" "transfer_user_default" {
 # Store Cognito user passwords securely in Secrets Manager
 resource "aws_secretsmanager_secret" "cognito_user_password" {
   count = local.use_existing_cognito ? 0 : 1
-  
+
   #checkov:skip=CKV_AWS_149:Using AWS managed encryption is acceptable for this example
   #checkov:skip=CKV2_AWS_57:Automatic rotation not required for Cognito user passwords
   name_prefix             = "${var.name_prefix}-cognito-passwords-"
@@ -368,7 +368,7 @@ resource "aws_secretsmanager_secret" "cognito_user_password" {
 # Store both user passwords in Secrets Manager
 resource "aws_secretsmanager_secret_version" "cognito_user_password" {
   count = local.use_existing_cognito ? 0 : 1
-  
+
   secret_id = aws_secretsmanager_secret.cognito_user_password[0].id
   secret_string = jsonencode({
     user1 = {
@@ -412,7 +412,7 @@ module "s3_bucket" {
       }
     }
   }
-  
+
   tags = var.tags
 }
 

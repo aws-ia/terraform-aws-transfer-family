@@ -46,8 +46,8 @@ output "connector_static_ips" {
   description = "Static IP addresses of the created SFTP connector (if available via AWS CLI)"
   value = {
     ip_addresses = data.external.connector_ips.result.ips != "" ? split(",", data.external.connector_ips.result.ips) : []
-    status = data.external.connector_ips.result.status
-    note = try(data.external.connector_ips.result.note, "")
+    status       = data.external.connector_ips.result.status
+    note         = try(data.external.connector_ips.result.note, "")
   }
 }
 

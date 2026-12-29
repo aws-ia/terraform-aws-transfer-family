@@ -35,7 +35,7 @@ module "custom_idp" {
   use_vpc                       = false
   provision_api                 = var.provision_api
   enable_deletion_protection    = var.enable_deletion_protection
-  
+
   tags = var.tags
 }
 
@@ -47,7 +47,7 @@ module "custom_idp" {
 ###################################################################
 module "transfer_server" {
   source = "../../modules/transfer-server"
-  
+
   domain                      = "S3"
   protocols                   = ["SFTP"]
   endpoint_type               = "PUBLIC"
@@ -58,7 +58,7 @@ module "transfer_server" {
   api_gateway_invocation_role = var.provision_api ? module.custom_idp.api_gateway_role_arn : null
   security_policy_name        = "TransferSecurityPolicy-2024-01"
   enable_logging              = true
-  
+
   tags = var.tags
 }
 
@@ -241,7 +241,7 @@ module "s3_bucket" {
       }
     }
   }
-  
+
   tags = var.tags
 }
 
@@ -272,8 +272,8 @@ resource "aws_iam_role" "transfer_session" {
 
 data "aws_iam_policy_document" "transfer_session_s3" {
   statement {
-    sid     = "AllowListingOfUserFolder"
-    effect  = "Allow"
+    sid    = "AllowListingOfUserFolder"
+    effect = "Allow"
     actions = [
       "s3:ListBucket",
       "s3:GetBucketLocation"
@@ -282,8 +282,8 @@ data "aws_iam_policy_document" "transfer_session_s3" {
   }
 
   statement {
-    sid     = "HomeDirObjectAccess"
-    effect  = "Allow"
+    sid    = "HomeDirObjectAccess"
+    effect = "Allow"
     actions = [
       "s3:PutObject",
       "s3:GetObject",

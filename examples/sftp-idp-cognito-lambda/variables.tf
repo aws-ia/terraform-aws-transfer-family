@@ -52,7 +52,7 @@ variable "existing_cognito_user_pool_region" {
     condition = (
       var.existing_cognito_user_pool_id == null ||
       (var.existing_cognito_user_pool_client_id != null &&
-       var.existing_cognito_user_pool_region != null)
+      var.existing_cognito_user_pool_region != null)
     )
     error_message = "When using an existing Cognito User Pool, you must provide existing_cognito_user_pool_client_id and existing_cognito_user_pool_region."
   }

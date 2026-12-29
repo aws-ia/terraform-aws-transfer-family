@@ -9,12 +9,12 @@
 
 data "aws_caller_identity" "current" {}
 locals {
-  should_scan = false
+  should_scan  = false
   logging_role = length(aws_iam_role.connector_logging_role) > 0 ? aws_iam_role.connector_logging_role[0].arn : null
-  
+
   # Use provided secret ID or create new one
   effective_secret_id = var.user_secret_id != null ? var.user_secret_id : (local.create_secret ? aws_secretsmanager_secret.sftp_credentials[0].arn : null)
-  
+
   # URL formatting
   sftp_url = startswith(var.url, "sftp://") ? var.url : "sftp://${var.url}"
 
@@ -34,7 +34,7 @@ check "credentials_provided" {
 
 resource "terraform_data" "trusted_host_keys_warning" {
   count = length(var.trusted_host_keys) == 0 ? 1 : 0
-  
+
   provisioner "local-exec" {
     command = "echo 'WARNING: No trusted host keys provided. The connector will deploy but may require manual host key configuration for secure connections.'"
   }
@@ -89,7 +89,7 @@ data "external" "connector_ips" {
     fi
   EOF
   ]
-  
+
   depends_on = [aws_transfer_connector.sftp_connector]
 }
 
@@ -98,7 +98,7 @@ data "external" "connector_ips" {
 # IAM role for Lambda
 resource "aws_iam_role" "lambda_role" {
   count = local.should_scan ? 1 : 0
-  
+
   name = "transfer-connector-lambda-role-${var.connector_name}"
 
   assume_role_policy = jsonencode({
@@ -120,7 +120,7 @@ resource "aws_iam_role" "lambda_role" {
 # IAM policy for Lambda
 resource "aws_iam_role_policy" "lambda_policy" {
   count = local.should_scan ? 1 : 0
-  
+
   name = "transfer-connector-lambda-policy-${var.connector_name}"
   role = aws_iam_role.lambda_role[0].id
 
@@ -155,7 +155,7 @@ resource "aws_transfer_connector" "sftp_connector" {
   depends_on = [
     aws_iam_role_policy_attachment.connector_logging_policy
   ]
-  
+
   access_role = var.access_role
   url         = local.sftp_url
 
@@ -165,7 +165,7 @@ resource "aws_transfer_connector" "sftp_connector" {
     trusted_host_keys = length(var.trusted_host_keys) > 0 ? var.trusted_host_keys : null
   }
 
-  logging_role = local.logging_role
+  logging_role         = local.logging_role
   security_policy_name = var.security_policy_name
 
   tags = merge(
@@ -180,7 +180,7 @@ resource "aws_transfer_connector" "sftp_connector" {
 resource "terraform_data" "discover_and_test_connector" {
   count      = var.test_connector_post_deployment ? 1 : 0
   depends_on = [aws_transfer_connector.sftp_connector]
-  
+
   provisioner "local-exec" {
     command = <<-EOT
       # Wait 10 seconds for connector to be fully ready
@@ -312,9 +312,9 @@ resource "terraform_data" "discover_and_test_connector" {
 
 resource "aws_iam_role" "connector_logging_role" {
   count = var.logging_role == null ? 1 : 0
-  
+
   name = "transfer-connector-logging-role-${var.connector_name}"
-  
+
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
@@ -344,7 +344,7 @@ resource "aws_iam_role_policy_attachment" "connector_logging_policy" {
 # Policy for secrets manager access (when using existing secret)
 resource "aws_iam_role_policy" "access_role_secrets_policy" {
   count = local.create_secret ? 1 : 0
-  
+
   name = "transfer-connector-secrets-policy-${var.connector_name}"
   role = var.access_role
 
@@ -352,7 +352,7 @@ resource "aws_iam_role_policy" "access_role_secrets_policy" {
     Version = "2012-10-17"
     Statement = [
       {
-        Sid = "GetConnectorSecretValue"
+        Sid    = "GetConnectorSecretValue"
         Effect = "Allow"
         Action = [
           "secretsmanager:GetSecretValue"
